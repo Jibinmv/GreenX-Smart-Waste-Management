@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Report Waste - GreenX</title>
+</head>
+<body>
+    <div class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <div class="app-header">
+        <h1>Report Waste</h1>
+        <div class="app-header-actions">
+            <div class="header-icon" onclick="window.history.back()" title="Close">
+                <i class="fas fa-arrow-left"></i>
+            </div>
+            <div class="header-icon" onclick="showLogoutMenu()" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <form id="form" onsubmit="submitComplaint(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <div style="display:flex;gap:8px">
+                        <input id="location" required placeholder="e.g. Near City Mall" style="flex:1">
+                        <button type="button" class="btn" onclick="getGPS()" style="padding:12px 16px">
+                            <i class="fas fa-crosshairs"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-trash"></i> Waste Type</label>
+                    <select id="waste_type" required>
+                        <option value="">Select type</option>
+                        <option value="Plastic">Plastic</option>
+                        <option value="Organic">Organic</option>
+                        <option value="Hazardous">Hazardous</option>
+                        <option value="Mixed">Mixed</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="description" rows="4" required placeholder="Describe the waste location and condition..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-camera"></i> Photo (Optional)</label>
+                    <input type="file" id="photo" accept="image/*" onchange="previewImage(this)">
+                    <img id="preview" class="img-preview" style="display:none" alt="Preview">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block" id="submitBtn">
+                    <span class="btn-text"><i class="fas fa-paper-plane"></i> Submit Report</span>
+                    <span class="btn-loader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i> Submitting...
+                    </span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="complaint.html" class="active">
+            <i class="fas fa-plus-circle"></i>
+            <span>Report</span>
+        </a>
+        <a href="map.html">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Map</span>
+        </a>
+        <a href="#" onclick="showNotifications(); return false;">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+            <span class="notification-badge">0</span>
+        </a>
+        <a href="profile.html">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error();
+
+        function getGPS() {
+            const loc = document.getElementById('location');
+            if (!navigator.geolocation) {
+                showNotification('GPS not supported', 'error');
+                return;
+            }
+            loc.placeholder = 'Getting location...';
+            navigator.geolocation.getCurrentPosition(
+                p => {
+                    loc.value = p.coords.latitude.toFixed(5) + ', ' + p.coords.longitude.toFixed(5);
+                    showNotification('Location captured!', 'success');
+                },
+                () => {
+                    showNotification('Could not get location', 'error');
+                    loc.placeholder = 'e.g. Near City Mall';
+                }
+            );
+        }
+
+        function previewImage(input) {
+            const preview = document.getElementById('preview');
+            if (input.files && input.files[0]) {
+                const r = new FileReader();
+                r.onload = () => {
+                    preview.src = r.result;
+                    preview.style.display = 'block';
+                };
+                r.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function submitComplaint(e) {
+            e.preventDefault();
+            const form = document.getElementById('form');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnLoader = submitBtn.querySelector('.btn-loader');
+
+            const fd = new FormData();
+            fd.append('location', document.getElementById('location').value.trim());
+            fd.append('waste_type', document.getElementById('waste_type').value);
+            fd.append('description', document.getElementById('description').value.trim());
+            const file = document.getElementById('photo').files[0];
+            if (file) fd.append('image', file);
+
+            submitBtn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'inline-flex';
+
+            try {
+                const res = await fetch('/api/complaints', {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + getToken() },
+                    body: fd
+                });
+                const data = await res.json();
+                
+                if (data.error) {
+                    showNotification(data.error, 'error');
+                    submitBtn.disabled = false;
+                    btnText.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                    return;
+                }
+
+                showNotification('Complaint submitted successfully!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1500);
+            } catch (error) {
+                showNotification('Network error. Please try again.', 'error');
+                submitBtn.disabled = false;
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+            }
+        }
+
+        function showNotifications() {
+            showNotification('No new notifications', 'info');
+        }
+
+        function showLogoutMenu() {
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        }
+    </script>
+</body>
+</html>

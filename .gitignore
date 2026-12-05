@@ -1,0 +1,31 @@
+# Node modules
+node_modules/
+
+# Python virtual environments
+venv/
+env/
+.venv/
+**/venv/
+**/.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+# Machine Learning model files
+ml_service/*.h5
+ml_service/*.hdf5

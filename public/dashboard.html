@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Home - GreenX</title>
+</head>
+<body>
+    <div class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <div class="app-header">
+        <h1>My Complaints</h1>
+        <div class="app-header-actions">
+            <div class="header-icon" onclick="showNotifications()">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">0</span>
+            </div>
+            <div class="header-icon" onclick="showLogoutMenu()" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="search-bar">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search complaints..." oninput="filterComplaints()">
+            </div>
+            <div class="filter-chips">
+                <div class="filter-chip active" data-filter="all" onclick="setFilter('all')">All</div>
+                <div class="filter-chip" data-filter="Pending" onclick="setFilter('Pending')">Pending</div>
+                <div class="filter-chip" data-filter="In Progress" onclick="setFilter('In Progress')">In Progress</div>
+                <div class="filter-chip" data-filter="Resolved" onclick="setFilter('Resolved')">Resolved</div>
+            </div>
+        </div>
+
+        <div id="complaints"></div>
+    </div>
+
+    <a href="complaint.html" class="fab" aria-label="Report Waste">
+        <i class="fas fa-plus"></i>
+    </a>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="active">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="complaint.html">
+            <i class="fas fa-plus-circle"></i>
+            <span>Report</span>
+        </a>
+        <a href="map.html">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Map</span>
+        </a>
+        <a href="#" onclick="showNotifications(); return false;">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+            <span class="notification-badge">0</span>
+        </a>
+        <a href="profile.html">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error();
+
+        let allComplaints = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        async function load() {
+            const el = document.getElementById('complaints');
+            el.innerHTML = createSkeleton(3);
+
+            try {
+                const res = await fetch('/api/complaints/user', { headers: apiHeaders() });
+                allComplaints = await res.json();
+                renderComplaints();
+            } catch (error) {
+                console.error('Load error:', error);
+                el.innerHTML = '<div class="card"><p>Error loading complaints. Please try again.</p></div>';
+            }
+        }
+
+        function renderComplaints() {
+            const el = document.getElementById('complaints');
+            
+            let filtered = allComplaints;
+            
+            // Filter by status
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(c => c.status === currentFilter);
+            }
+            
+            // Search filter
+            if (searchQuery) {
+                const query = searchQuery.toLowerCase();
+                filtered = filtered.filter(c => 
+                    (c.location || '').toLowerCase().includes(query) ||
+                    (c.description || '').toLowerCase().includes(query)
+                );
+            }
+
+            if (!filtered.length) {
+                el.innerHTML = '<div class="card"><p>No complaints found. Tap + to report.</p></div>';
+                return;
+            }
+
+            el.innerHTML = filtered.map(c => `
+                <div class="complaint-card" onclick="viewComplaint(${c.id})">
+                    ${c.image_path ? `<img src="images/${c.image_path}" alt="Complaint" class="complaint-card-image">` : ''}
+                    <div class="complaint-card-content">
+                        <h3>
+                            <span class="priority-dot ${c.priority.toLowerCase()}"></span>
+                            ${escapeHtml(c.location || 'Unknown Location')}
+                        </h3>
+                        <p>${escapeHtml(c.description)}</p>
+                        <div class="meta">
+                            <span class="badge badge-${c.status === 'Resolved' ? 'resolved' : c.status === 'In Progress' ? 'progress' : 'pending'}">${c.status}</span>
+                            <span class="badge badge-${c.priority === 'High' ? 'high' : c.priority === 'Medium' ? 'medium' : 'low'}">${c.priority}</span>
+                            <span style="margin-left: auto; font-size: 0.85rem; color: var(--muted);">${formatDate(c.created_at)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterComplaints() {
+            searchQuery = document.getElementById('searchInput').value.trim();
+            renderComplaints();
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.classList.toggle('active', chip.dataset.filter === filter);
+            });
+            renderComplaints();
+        }
+
+        function viewComplaint(id) {
+            // Could open a modal or detail page
+            showNotification('Complaint details coming soon!', 'info');
+        }
+
+        function showNotifications() {
+            showNotification('No new notifications', 'info');
+        }
+
+        function showLogoutMenu() {
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) return 'Today';
+            if (days === 1) return 'Yesterday';
+            if (days < 7) return `${days} days ago`;
+            return date.toLocaleDateString();
+        }
+
+        function escapeHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        load();
+    </script>
+</body>
+</html>

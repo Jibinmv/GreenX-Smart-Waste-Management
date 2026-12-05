@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Profile - GreenX</title>
+</head>
+<body>
+    <div class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <div class="app-header">
+        <h1>Profile</h1>
+        <div class="app-header-actions">
+            <div class="header-icon" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card" style="text-align: center; padding: 32px;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--green), var(--green-light)); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 2.5rem; color: white;">
+                <i class="fas fa-user"></i>
+            </div>
+            <h2 id="userName">Loading...</h2>
+            <p style="color: var(--muted); margin-bottom: 24px;" id="userEmail">-</p>
+            
+            <div style="display: grid; gap: 12px; margin-top: 24px;">
+                <div class="card" style="padding: 16px; text-align: left;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 4px;">My Complaints</div>
+                            <div style="font-size: 0.85rem; color: var(--muted);">Total submitted</div>
+                        </div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--green);" id="myComplaintsCount">0</div>
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 16px; text-align: left;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 4px;">Resolved</div>
+                            <div style="font-size: 0.85rem; color: var(--muted);">Successfully resolved</div>
+                        </div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--resolved);" id="resolvedCount">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(0,0,0,0.05);">
+                <button class="btn btn-secondary btn-block" onclick="showSettings()">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+                <button class="btn btn-secondary btn-block" style="margin-top: 12px;" onclick="showAbout()">
+                    <i class="fas fa-info-circle"></i> About
+                </button>
+                <button class="btn btn-block" style="margin-top: 12px; background: #ef4444; color: white;" onclick="confirmLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="complaint.html">
+            <i class="fas fa-plus-circle"></i>
+            <span>Report</span>
+        </a>
+        <a href="map.html">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Map</span>
+        </a>
+        <a href="#" onclick="showNotifications(); return false;">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+            <span class="notification-badge">0</span>
+        </a>
+        <a href="profile.html" class="active">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error();
+
+        const user = getUser();
+        document.getElementById('userName').textContent = user?.name || 'User';
+        document.getElementById('userEmail').textContent = user?.email || '-';
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/complaints/user', { headers: apiHeaders() });
+                const complaints = await res.json();
+                const resolved = complaints.filter(c => c.status === 'Resolved').length;
+                
+                document.getElementById('myComplaintsCount').textContent = complaints.length;
+                document.getElementById('resolvedCount').textContent = resolved;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function showSettings() {
+            showNotification('Settings coming soon!', 'info');
+        }
+
+        function showAbout() {
+            showNotification('GreenX v1.0 - Smart Waste Management', 'info');
+        }
+
+        function showNotifications() {
+            showNotification('No new notifications', 'info');
+        }
+
+        function confirmLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>

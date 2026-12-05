@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Admin Dashboard - GreenX</title>
+    <style>
+        /* Admin specific enhancements */
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .complaint-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .complaint-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .priority-high-card {
+            border-left-color: #ef4444;
+        }
+
+        .priority-medium-card {
+            border-left-color: #f59e0b;
+        }
+
+        .priority-low-card {
+            border-left-color: #10b981;
+        }
+
+        /* Accordion specific styles */
+        details.complaint-card>summary {
+            list-style: none;
+            /* Hide default arrow */
+            cursor: pointer;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        details.complaint-card>summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.complaint-card[open]>summary {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .complaint-card-expanded {
+            padding: 16px;
+            background: rgba(233, 245, 236, 0.3);
+            /* very light neutral for content area */
+        }
+
+        .summary-chevron {
+            transition: transform 0.3s ease;
+            color: var(--muted);
+        }
+
+        details.complaint-card[open]>summary .summary-chevron {
+            transform: rotate(180deg);
+        }
+
+        .status-select {
+            transition: all 0.2s;
+        }
+
+        .status-select:focus {
+            outline: none;
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.2);
+        }
+
+        /* Desktop Admin Layout */
+        body {
+            background-color: #f8fafc;
+            /* Lighter background for desktop */
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .admin-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 280px;
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            z-index: 50;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .sidebar-header i {
+            font-size: 1.5rem;
+            color: var(--green);
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .sidebar-nav {
+            padding: 24px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .nav-item.active {
+            background: #e2e8f0;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .nav-item.active i {
+            color: #0f172a;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-footer {
+            padding: 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Top Header */
+        .top-header {
+            height: 72px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            flex-shrink: 0;
+        }
+
+        .header-search {
+            position: relative;
+            width: 400px;
+        }
+
+        .header-search i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .header-search input {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .header-search input:focus {
+            background: #ffffff;
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: #64748b;
+            cursor: pointer;
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-icon-btn:hover {
+            background: #f1f5f9;
+            color: var(--text);
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-left: 20px;
+            border-left: 1px solid #e2e8f0;
+        }
+
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--green);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Content Scroll Area */
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        /* Toolbar */
+        .page-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Adjust global body specifically for admin to avoid double scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: absolute;
+                transform: translateX(-100%);
+                height: 100vh;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 4px 0 24px rgba(0, 0, 0, 0.1);
+            }
+
+            .header-search {
+                width: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-leaf"></i>
+                <h2>GreenX Admin</h2>
+            </div>
+
+            <nav class="sidebar-nav" style="background-color: white;">
+                <div class="nav-item" onclick="showComingSoon('Overview')">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Overview</span>
+                </div>
+                <div class="nav-item active">
+                    <i class="fas fa-list-alt"></i>
+                    <span>Complaint Tracker</span>
+                </div>
+                <div class="nav-item" onclick="showComingSoon('Map View')">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span>Map View</span>
+                </div>
+                <div class="nav-item" onclick="showComingSoon('Users')">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </div>
+                <div class="nav-item" onclick="showComingSoon('Settings')">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" onclick="exportData()"
+                    style="width: 100%; border: 1px solid #e2e8f0; background: white; padding: 10px; border-radius: 8px; font-weight: 500; cursor: pointer; color: #64748b; margin-bottom: 12px;">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <div class="dark-mode-toggle" onclick="toggleDarkMode()"
+                    style="display: flex; justify-content: center; padding: 8px; cursor: pointer; color: #64748b; border-radius: 8px;">
+                    <i class="fas fa-moon"></i> <span style="margin-left:8px; font-size: 0.9em;">Toggle Theme</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <button class="header-icon-btn d-lg-none"
+                        onclick="document.getElementById('sidebar').classList.toggle('open')"
+                        style="display: none; /* Add media query to show on mobile */">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="header-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search complaints by ID, location, or user..."
+                            oninput="filterComplaints()">
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="header-icon-btn" onclick="showNotifications()" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge"
+                            style="position: absolute; top: 0; right: 0; background: #ef4444; color: white; font-size: 0.6rem; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">3</span>
+                    </button>
+                    <div class="admin-profile">
+                        <div style="text-align: right;">
+                            <div style="font-weight: 600; font-size: 0.9rem; color: var(--text);">Admin User</div>
+                            <div style="font-size: 0.75rem; color: #94a3b8;">Authority Desk</div>
+                        </div>
+                        <div class="admin-avatar">A</div>
+                        <button class="header-icon-btn" onclick="showLogoutMenu()" title="Logout"
+                            style="margin-left: 8px; color: #ef4444;">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Page Content -->
+            <div class="content-scroll">
+
+                <div class="page-toolbar">
+                    <h2 class="page-title">
+                        Complaint Tracker
+                        <span id="liveStatus" class="badge"
+                            style="background: #10b981; color: white; font-size: 0.6em; padding: 4px 8px; border-radius: 12px;">
+                            <i class="fas fa-circle" style="font-size: 0.6em; animation: pulse 2s infinite;"></i> LIVE
+                        </span>
+                    </h2>
+
+                    <div class="filter-chips"
+                        style="background: white; padding: 4px; border-radius: 8px; border: 1px solid #e2e8f0; display: inline-flex; gap: 4px;">
+                        <div class="filter-chip active" data-filter="all" onclick="setFilter('all')"
+                            style="margin:0; border:none;">All</div>
+                        <div class="filter-chip" data-filter="High" onclick="setFilter('High', 'priority')"
+                            style="margin:0; border:none; color:#ef4444;">High</div>
+                        <div class="filter-chip" data-filter="Pending" onclick="setFilter('Pending', 'status')"
+                            style="margin:0; border:none; color:#f59e0b;">Pending</div>
+                    </div>
+                </div>
+
+                <!-- Complaints Container -->
+                <div id="complaints" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;"></div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        if (!requireAuth() || !requireAdmin()) throw new Error();
+
+        let allComplaints = [];
+        let currentFilter = { type: 'all', value: 'all' };
+        let searchQuery = '';
+
+        // Setup Socket.IO for Live Updates
+        const socket = io();
+        socket.on('refresh_complaints', () => {
+            showNotification('New updates received', 'info');
+            load(true); // pass true to indicate a stealth reload
+        });
+
+        async function load(isLiveUpdate = false) {
+            const el = document.getElementById('complaints');
+            if (!isLiveUpdate) {
+                el.innerHTML = createSkeleton(3);
+            }
+
+            try {
+                const res = await fetch('/api/complaints/admin', { headers: apiHeaders() });
+                allComplaints = await res.json();
+                updateAnalytics();
+                renderComplaints();
+            } catch (error) {
+                console.error('Load error:', error);
+                el.innerHTML = '<div class="card"><p>Error loading complaints.</p></div>';
+            }
+        }
+
+        function updateAnalytics() {
+            // Analytics logic exists, but UI is currently hidden on Complaint Tracker view.
+            // Leaving function intact so data operations don't fail.
+            const total = allComplaints.length;
+            const resolved = allComplaints.filter(c => c.status === 'Resolved').length;
+            const pending = allComplaints.filter(c => c.status === 'Pending').length;
+            const high = allComplaints.filter(c => c.priority === 'High').length;
+
+            // Console log to show backend processing still works
+            // console.log(`Stats: ${total} Total, ${high} High Priority, ${pending} Pending`);
+        }
+
+        function renderComplaints() {
+            const el = document.getElementById('complaints');
+
+            let filtered = allComplaints;
+
+            // Filter
+            if (currentFilter.type === 'priority') {
+                filtered = filtered.filter(c => c.priority === currentFilter.value);
+            } else if (currentFilter.type === 'status') {
+                filtered = filtered.filter(c => c.status === currentFilter.value);
+            } else if (currentFilter.type === 'authentic') {
+                if (currentFilter.value === 'authentic') {
+                    filtered = filtered.filter(c => c.is_authentic === 1 || c.is_authentic === true);
+                } else if (currentFilter.value === 'fake') {
+                    filtered = filtered.filter(c => c.is_authentic === 0 || c.is_authentic === false);
+                } else if (currentFilter.value === 'not-verified') {
+                    filtered = filtered.filter(c => c.is_authentic === null || c.is_authentic === undefined);
+                }
+            }
+
+            // Search
+            if (searchQuery) {
+                const query = searchQuery.toLowerCase();
+                filtered = filtered.filter(c =>
+                    (c.location || '').toLowerCase().includes(query) ||
+                    (c.description || '').toLowerCase().includes(query) ||
+                    (c.user_name || '').toLowerCase().includes(query)
+                );
+            }
+
+            if (!filtered.length) {
+                el.innerHTML = '<div style="padding: 40px; text-align: center; color: #94a3b8; background: white; border-radius: 12px; border: 1px dashed #cbd5e1;"><i class="fas fa-inbox fa-3x" style="margin-bottom: 16px; opacity: 0.5;"></i><p>No complaints found matching your criteria.</p></div>';
+                return;
+            }
+
+            el.innerHTML = filtered.map(c => {
+                // Determine authenticity badge
+                let authenticityBadge = '';
+                if (c.is_authentic === null || c.is_authentic === undefined) {
+                    authenticityBadge = '<span class="badge badge-pending" style="background: #e5e7eb; color: #6b7280;"><i class="fas fa-question-circle"></i> Not Verified</span>';
+                } else if (c.is_authentic === 1 || c.is_authentic === true) {
+                    authenticityBadge = '<span class="badge badge-resolved"><i class="fas fa-check-circle"></i> Authentic</span>';
+                } else {
+                    authenticityBadge = '<span class="badge badge-high"><i class="fas fa-times-circle"></i> Fake</span>';
+                }
+
+                // ML detected type display
+                const mlTypeDisplay = c.ai_detected_type
+                    ? `<div style="margin-top: 8px; padding: 8px; background: var(--neutral); border-radius: 8px; font-size: 0.85rem;">
+                        <strong><i class="fas fa-robot"></i> ML Detected:</strong> ${escapeHtml(c.ai_detected_type)}
+                        ${c.waste_type ? `<br><strong>User Selected:</strong> ${escapeHtml(c.waste_type)}` : ''}
+                    </div>`
+                    : '<div style="margin-top: 8px; padding: 8px; background: #fef3c7; border-radius: 8px; font-size: 0.85rem; color: var(--muted);"><i class="fas fa-exclamation-triangle"></i> No image provided for ML analysis</div>';
+
+                return `
+                <div class="complaint-card priority-${c.priority.toLowerCase()}-card" style="display: flex; flex-direction: column; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; border-top: 4px solid; border-top-color: ${c.priority === 'High' ? '#ef4444' : c.priority === 'Medium' ? '#f59e0b' : '#10b981'}; border-left: none;">
+                    
+                    <div style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
+                        <!-- Header -->
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <h3 style="margin: 0; font-size: 1.1em; font-weight: 700; color: var(--text);">
+                                #${c.id}
+                            </h3>
+                            <span class="badge badge-${c.status === 'Resolved' ? 'resolved' : c.status === 'In Progress' ? 'progress' : 'pending'}" style="margin: 0;">${c.status}</span>
+                        </div>
+                        
+                        <div style="font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px;">
+                            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-map-marker-alt" style="width: 16px; text-align: center;"></i> ${escapeHtml(c.location || 'Unknown')}</span>
+                            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-clock" style="width: 16px; text-align: center;"></i> ${new Date(c.created_at).toLocaleDateString()}</span>
+                            <span style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-user" style="width: 16px; text-align: center;"></i> ${c.user_name || 'Telegram User'}</span>
+                             <span style="color: var(--${c.priority.toLowerCase()}); font-weight: 500; display: flex; align-items: center; gap: 8px;"><i class="fas fa-flag" style="width: 16px; text-align: center;"></i> ${c.priority} Priority</span>
+                        </div>
+                        
+                        <!-- Image -->
+                        ${c.image_path ? `<img src="images/${c.image_path}" alt="Complaint" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 16px;">` : '<div style="width: 100%; height: 200px; background: #f1f5f9; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; color: #94a3b8;"><i class="fas fa-image fa-2x"></i></div>'}
+                        
+                        <!-- Description -->
+                        <div style="margin-bottom: 16px; flex: 1;">
+                            <h4 style="font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Description</h4>
+                            <p style="margin: 0; line-height: 1.5; color: var(--text); font-size: 0.95rem;">${escapeHtml(c.description)}</p>
+                        </div>
+                        
+                        <!-- ML Details -->
+                        ${c.ai_detected_type === "Can't Predict" 
+                            ? `<div style="margin-top: 8px; padding: 8px; background: #fef2f2; border: 1px solid #fee2e2; border-radius: 8px; font-size: 0.85rem; color: #ef4444;">
+                                <strong><i class="fas fa-robot"></i> ML Detected:</strong> Can't Predict (Low Confidence)
+                                ${c.waste_type ? `<br><strong>User Selected:</strong> ${escapeHtml(c.waste_type)}` : ''}
+                               </div>`
+                            : mlTypeDisplay
+                        }
+                        
+                        <div style="margin-top: 16px;">
+                            ${authenticityBadge}
+                        </div>
+                    </div>
+                    
+                    <!-- Actions Footer -->
+                    <div style="background: #f8fafc; padding: 16px; border-top: 1px solid #e2e8f0; display: flex; gap: 12px; align-items: center;">
+                        <select class="status-select" onchange="updateStatus(${c.id}, this.value)" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: white; color: var(--text); font-weight: 500; cursor: pointer;">
+                            <option value="Pending" ${c.status === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
+                            <option value="In Progress" ${c.status === 'In Progress' ? 'selected' : ''}>🚧 In Progress</option>
+                            <option value="Resolved" ${c.status === 'Resolved' ? 'selected' : ''}>✅ Resolved</option>
+                        </select>
+                        <button onclick="deleteComplaint(${c.id})" style="background: transparent; color: #ef4444; border: 1px solid #fecaca; width: 42px; height: 42px; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;" title="Delete Complaint" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='transparent'"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function filterComplaints() {
+            searchQuery = document.getElementById('searchInput').value.trim();
+            renderComplaints();
+        }
+
+        function setFilter(value, type = 'all') {
+            currentFilter = { type, value };
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.classList.toggle('active', chip.dataset.filter === value);
+            });
+            renderComplaints();
+        }
+
+        async function updateStatus(id, status) {
+            try {
+                await fetch('/api/complaints/' + id + '/status', {
+                    method: 'PUT',
+                    headers: apiHeaders(),
+                    body: JSON.stringify({ status })
+                });
+                showNotification(`Status updated to ${status}`, 'success');
+                load();
+            } catch (error) {
+                showNotification('Error updating status', 'error');
+            }
+        }
+
+        async function deleteComplaint(id) {
+            if (!confirm(`Are you sure you want to delete complaint #${id}? This action cannot be undone.`)) return;
+
+            try {
+                const response = await fetch('/api/complaints/' + id, {
+                    method: 'DELETE',
+                    headers: apiHeaders()
+                });
+
+                if (response.ok) {
+                    showNotification(`Complaint #${id} deleted`, 'success');
+                    // We can rely on socket event, but let's proactively load:
+                    load();
+                } else {
+                    const data = await response.json();
+                    showNotification(data.error || 'Error deleting complaint', 'error');
+                }
+            } catch (error) {
+                showNotification('Error deleting complaint', 'error');
+            }
+        }
+
+        function showNotifications() {
+            showNotification('No new notifications', 'info');
+        }
+
+        function showComingSoon(featureName) {
+            showNotification(`${featureName} feature coming soon!`, 'info');
+        }
+
+        function showLogoutMenu() {
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        }
+
+        function escapeHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        function exportData() {
+            showNotification('Export feature coming soon!', 'info');
+        }
+
+        load();
+    </script>
+</body>
+
+</html>

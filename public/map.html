@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Map - GreenX</title>
+</head>
+<body>
+    <div class="dark-mode-toggle" onclick="toggleDarkMode()">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <div class="app-header">
+        <h1>Complaints Map</h1>
+        <div class="app-header-actions">
+            <div class="header-icon" onclick="getMyLocation()" title="Get Location">
+                <i class="fas fa-crosshairs"></i>
+            </div>
+            <div class="header-icon" onclick="showLogoutMenu()" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card" style="height: calc(100vh - 200px); min-height: 400px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px;">
+            <i class="fas fa-map-marked-alt" style="font-size: 4rem; color: var(--muted);"></i>
+            <h2>Map View</h2>
+            <p style="text-align: center; color: var(--muted);">Interactive map coming soon!</p>
+            <p style="text-align: center; color: var(--muted); font-size: 0.9rem;">This will show all complaints on a map with markers</p>
+            <button class="btn btn-primary" onclick="loadComplaintsOnMap()">
+                <i class="fas fa-map"></i> Load Complaints
+            </button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="complaint.html">
+            <i class="fas fa-plus-circle"></i>
+            <span>Report</span>
+        </a>
+        <a href="map.html" class="active">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Map</span>
+        </a>
+        <a href="#" onclick="showNotifications(); return false;">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+            <span class="notification-badge">0</span>
+        </a>
+        <a href="profile.html">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        if (!requireAuth()) throw new Error();
+
+        function getMyLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        showNotification(`Location: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`, 'success');
+                    },
+                    () => showNotification('Could not get location', 'error')
+                );
+            } else {
+                showNotification('Geolocation not supported', 'error');
+            }
+        }
+
+        function loadComplaintsOnMap() {
+            showNotification('Map integration coming soon!', 'info');
+        }
+
+        function showNotifications() {
+            showNotification('No new notifications', 'info');
+        }
+
+        function showLogoutMenu() {
+            if (confirm('Are you sure you want to logout?')) {
+                logout();
+            }
+        }
+    </script>
+</body>
+</html>

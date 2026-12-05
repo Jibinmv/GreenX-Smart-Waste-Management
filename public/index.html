@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>GreenX – Smart Civic Waste Platform</title>
+</head>
+<body class="homepage">
+    <!-- TOP GOVERNMENT BAR -->
+    <div class="gov-bar">
+        <div class="gov-bar-content">
+            <div class="gov-bar-left">
+                <span class="gov-platform-name">GreenX – Smart Civic Waste Platform</span>
+                <span class="gov-city-name">City of [Malappuram]</span>
+            </div>
+            <div class="gov-bar-right">
+                <span class="gov-datetime" id="liveDateTime"></span>
+                <span class="gov-hotline">:1800-WASTE-91
+                    <i class="fas fa-phone-alt"></i>
+                    Emergency Hotline: <strong></strong>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVIGATION -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-leaf"></i>
+                <h2>GreenX</h2>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#analytics">Analytics</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="login.html">Login</a>
+                <a href="register.html" class="btn-nav-primary">Register</a>
+            </div>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">Transforming Urban Waste Management with AI Intelligence</h1>
+                <p class="hero-subtitle">A comprehensive smart city platform that leverages artificial intelligence to optimize waste collection, improve response times, and ensure transparent civic governance. Join thousands of citizens and municipalities already using GreenX.</p>
+                <div class="hero-buttons">
+                    <a href="register.html" class="btn btn-primary-hero">
+                        <i class="fas fa-plus-circle"></i>
+                        Report Waste
+                    </a>
+                    <a href="dashboard.html" class="btn btn-secondary-hero">
+                        <i class="fas fa-chart-line"></i>
+                        View Live Waste Dashboard
+                    </a>
+                </div>
+            </div>
+            <div class="hero-illustration">
+                <div class="illustration-wrapper">
+                    <i class="fas fa-city"></i>
+                    <div class="floating-elements">
+                        <div class="float-icon float-1"><i class="fas fa-recycle"></i></div>
+                        <div class="float-icon float-2"><i class="fas fa-robot"></i></div>
+                        <div class="float-icon float-3"><i class="fas fa-chart-bar"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE WASTE STATUS STRIP -->
+    <section class="status-strip">
+        <div class="status-container">
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="status-content">
+                    <div class="status-value" data-target="1247">0</div>
+                    <div class="status-label">Total Complaints Today</div>
+                </div>
+            </div>
+            <div class="status-card">
+                <div class="status-icon progress">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <div class="status-content">
+                    <div class="status-value" data-target="342">0</div>
+                    <div class="status-label">In Progress</div>
+                </div>
+            </div>
+            <div class="status-card">
+                <div class="status-icon resolved">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="status-content">
+                    <div class="status-value" data-target="905">0</div>
+                    <div class="status-label">Resolved</div>
+                </div>
+            </div>
+            <div class="status-card">
+                <div class="status-icon time">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="status-content">
+                    <div class="status-value" data-target="4.2">0</div>
+                    <div class="status-label">Avg Resolution Time (hrs)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RECENT WASTE UPDATES -->
+
+
+    <!-- CITY CLEANLINESS ANALYTICS PREVIEW -->
+    <section class="analytics-preview" id="analytics">
+        <div class="section-container">
+            <div class="section-header">
+                <h2>City Cleanliness Analytics</h2>
+                <p class="section-subtitle">Real-time insights into urban waste management performance</p>
+            </div>
+            <div class="analytics-grid-preview">
+                <div class="analytics-card-large glass-card">
+                    <h3>Area-wise Complaint Distribution</h3>
+                    <div class="chart-placeholder">
+                        <canvas id="areaChart" width="400" height="200"></canvas>
+                        <div class="chart-legend">
+                            <span><span class="legend-dot" style="background: #1B4332;"></span> Downtown</span>
+                            <span><span class="legend-dot" style="background: #2D6A4F;"></span> Residential</span>
+                            <span><span class="legend-dot" style="background: #10b981;"></span> Industrial</span>
+                            <span><span class="legend-dot" style="background: #3b82f6;"></span> Parks</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="analytics-card glass-card">
+                    <h3>Weekly Resolution Trend</h3>
+                    <div class="mini-chart">
+                        <div class="chart-bars">
+                            <div class="bar" style="height: 60%"></div>
+                            <div class="bar" style="height: 75%"></div>
+                            <div class="bar" style="height: 85%"></div>
+                            <div class="bar" style="height: 90%"></div>
+                            <div class="bar" style="height: 88%"></div>
+                            <div class="bar" style="height: 92%"></div>
+                            <div class="bar" style="height: 95%"></div>
+                        </div>
+                        <div class="chart-labels">
+                            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="analytics-card glass-card">
+                    <h3>Priority Breakdown</h3>
+                    <div class="priority-breakdown">
+                        <div class="priority-item">
+                            <div class="priority-bar high" style="width: 25%"></div>
+                            <span>High: 25%</span>
+                        </div>
+                        <div class="priority-item">
+                            <div class="priority-bar medium" style="width: 45%"></div>
+                            <span>Medium: 45%</span>
+                        </div>
+                        <div class="priority-item">
+                            <div class="priority-bar low" style="width: 30%"></div>
+                            <span>Low: 30%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="section-container">
+            <div class="section-header">
+                <h2>How It Works</h2>
+                <p class="section-subtitle">A streamlined process powered by AI intelligence</p>
+            </div>
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <div class="step-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div class="step-content">
+                        <h3>1. Citizen Reports</h3>
+                        <p>Citizens report waste issues via web platform or Telegram bot with photos and location data.</p>
+                    </div>
+                    <div class="step-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="step-content">
+                        <h3>2. AI Classification</h3>
+                        <p>Advanced AI automatically classifies waste type, priority level, and assigns optimal routing.</p>
+                    </div>
+                    <div class="step-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="step-content">
+                        <h3>3. Admin Assignment</h3>
+                        <p>Municipal administrators review and assign complaints to appropriate collection teams.</p>
+                    </div>
+                    <div class="step-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="step-content">
+                        <h3>4. Collector Dispatch</h3>
+                        <p>Waste collection teams receive real-time notifications and navigate to reported locations.</p>
+                    </div>
+                    <div class="step-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-icon">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    <div class="step-content">
+                        <h3>5. Resolution Confirmation</h3>
+                        <p>Citizens receive confirmation notifications and can verify resolution through the platform.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY GREENX -->
+    <section class="why-greenx" id="features">
+        <div class="section-container">
+            <div class="section-header">
+                <h2>Why GreenX?</h2>
+                <p class="section-subtitle">Institutional-grade features for modern waste management</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card glass-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>AI-Based Waste Prioritization</h3>
+                    <p>Machine learning algorithms analyze waste patterns, urgency, and location data to optimize collection routes and prioritize critical issues automatically.</p>
+                </div>
+                <div class="feature-card glass-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>Multi-Channel Reporting</h3>
+                    <p>Report waste issues seamlessly through our web platform or Telegram bot. Choose the channel that works best for you.</p>
+                </div>
+                <div class="feature-card glass-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Real-Time Tracking</h3>
+                    <p>Track complaint status in real-time with live updates on assignment, dispatch, and resolution. Complete transparency throughout the process.</p>
+                </div>
+                <div class="feature-card glass-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3>Transparency Dashboard</h3>
+                    <p>Public-facing analytics dashboard showing resolution rates, response times, and area-wise performance metrics for complete accountability.</p>
+                </div>
+                <div class="feature-card glass-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-stopwatch"></i>
+                    </div>
+                    <h3>SLA Monitoring System</h3>
+                    <p>Automated service level agreement tracking ensures timely resolution with alerts for delays and performance benchmarking.</p>
+                </div>
+                <div class="feature-card glass-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure & Compliant</h3>
+                    <p>Enterprise-grade security with GDPR compliance, data encryption, and secure authentication for municipal-level deployment.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PUBLIC TRANSPARENCY SECTION -->
+    <section class="transparency-section">
+        <div class="section-container">
+            <div class="section-header">
+                <h2>Public Transparency</h2>
+                <p class="section-subtitle">Open data for accountable governance</p>
+            </div>
+            <div class="transparency-grid">
+                <div class="transparency-card glass-card">
+                    <div class="transparency-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="transparency-value">94.2%</div>
+                    <div class="transparency-label">Monthly Resolution Rate</div>
+                    <div class="transparency-trend positive">
+                        <i class="fas fa-arrow-up"></i> +2.3% from last month
+                    </div>
+                </div>
+                <div class="transparency-card glass-card">
+                    <div class="transparency-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="transparency-value">Green Valley</div>
+                    <div class="transparency-label">Cleanest Zone This Month</div>
+                    <div class="transparency-trend positive">
+                        <i class="fas fa-star"></i> 98.5% resolution rate
+                    </div>
+                </div>
+                <div class="transparency-card glass-card">
+                    <div class="transparency-icon">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                    <div class="transparency-value">Organic Waste</div>
+                    <div class="transparency-label">Most Reported Waste Type</div>
+                    <div class="transparency-trend">
+                        <i class="fas fa-chart-line"></i> 42% of all complaints
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MOBILE APP PROMOTION -->
+    <section class="mobile-app-section">
+        <div class="section-container">
+            <div class="app-promo-content">
+                <div class="app-promo-text">
+                    <h2>Install GreenX as Mobile App</h2>
+                    <p>Access GreenX on the go with our Progressive Web App. No app store download required – install directly from your browser.</p>
+                    <div class="app-features-list">
+                        <div class="app-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Works offline</span>
+                        </div>
+                        <div class="app-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Push notifications</span>
+                        </div>
+                        <div class="app-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Fast loading</span>
+                        </div>
+                        <div class="app-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Home screen icon</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-install" onclick="installPWA()">
+                        <i class="fas fa-download"></i>
+                        Install Now
+                    </button>
+                </div>
+                <div class="app-promo-visual">
+                    <div class="pwa-badge glass-card">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>PWA Ready</span>
+                    </div>
+                    <div class="qr-code-placeholder glass-card">
+                        <div class="qr-code">
+                            <i class="fas fa-qrcode"></i>
+                        </div>
+                        <p>Scan to Install</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROFESSIONAL FOOTER -->
+    <footer class="professional-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>About GreenX</h3>
+                    <p>GreenX is a comprehensive smart waste management platform designed for municipalities and civic organizations. We leverage AI and modern technology to create cleaner, more efficient urban environments.</p>
+                    
+                </div>
+                <div class="footer-column">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> support@greenx.gov</li>
+                        <li><i class="fas fa-phone"></i> +1 (800) WASTE-911</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Municipal Office, City Hall</li>
+                        <li><i class="fas fa-clock"></i> Mon-Fri: 8:00 AM - 6:00 PM</li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Data Protection</a></li>
+                        <li><a href="#">Accessibility Statement</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Municipality Partnership</h3>
+                    <p>Interested in deploying GreenX in your city? Partner with us for enterprise-grade waste management solutions.</p>
+                    <a href="#" class="footer-cta">Become a Partner <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 GreenX – Smart Civic Waste Platform. All rights reserved.</p>
+                <p class="footer-credit">Developed with <i class="fas fa-heart"></i> for sustainable urban development</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/homepage.js"></script>
+</body>
+</html>
