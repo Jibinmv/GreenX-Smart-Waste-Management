@@ -1,23 +1,5 @@
 # GreenX --- Smart Waste Complaint Tracking & Response System
 
-```{=html}
-<p align="center">
-```
-`<strong>`{=html}AI-assisted civic waste reporting, complaint tracking,
-and response management`</strong>`{=html}
-```{=html}
-</p>
-```
-```{=html}
-<p align="center">
-```
-A web and Telegram-based platform that helps citizens report waste
-issues and helps municipal administrators review, prioritize, assign,
-and track complaints.
-```{=html}
-</p>
-```
-
 ------------------------------------------------------------------------
 
 ## Overview
