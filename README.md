@@ -214,7 +214,7 @@ service before running them.
 ### 1. Clone the repository
 
 ``` bash
-git clone https://github.com/YOUR-USERNAME/GreenX-Smart-Waste-Management.git
+git clone https://github.com/Jibinmv/GreenX-Smart-Waste-Management.git
 cd GreenX-Smart-Waste-Management
 ```
 
@@ -425,11 +425,3 @@ The project presentation lists the following related research:
 
 ------------------------------------------------------------------------
 
-```{=html}
-<p align="center">
-```
-`<strong>`{=html}GreenX --- Technology, AI, and citizen participation
-for cleaner communities.`</strong>`{=html}
-```{=html}
-</p>
-```
